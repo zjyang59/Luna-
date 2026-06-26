@@ -1,0 +1,31 @@
+id: cpp.stl.map_lookup
+language: Cpp
+rule:
+  any:
+  - matches: map-subscript
+  - pattern: $MAP.at($KEY)
+constraints:
+  MAP:
+    regex: (?i).*(map|dict|cache|data|info|result|config|conf|table).*
+utils:
+  map-subscript:
+    pattern: $MAP[$KEY]
+message: STL lookup requires find/reference and no-insert review
+severity: warning
+metadata:
+  title: STL 容器查找
+  kind: pattern_context
+  category: base
+  domain: stl_memory
+  subdomain: map_lookup
+  severity: medium
+  source_spec: general-spec/stl-memory.md
+  checks: '- 从 std::map 查找是否使用 [] 或 at，是否可能意外插入或抛异常。
+
+    - 是否重复查找同一个 key。
+
+    - 是否未使用引用导致拷贝。
+
+    - 是否可改为 find 后一次查找并通过引用访问。
+
+    '

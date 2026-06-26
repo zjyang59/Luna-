@@ -1,0 +1,26 @@
+id: java.storage.read_modify_write_update
+language: Java
+rule:
+  pattern: $OBJ.$METHOD($$$ARGS)
+constraints:
+  METHOD:
+    regex: ^(set[A-Z].*|update|updateBy.*|update.*By.*|save|saveOrUpdate)$
+message: Read-modify-write update requires optimistic-lock or atomic update review
+severity: warning
+metadata:
+  title: 乐观锁与并发更新控制
+  kind: pattern_context
+  category: base
+  domain: storage
+  subdomain: optimistic_lock
+  severity: high
+  source_spec: rules/java/db.md
+  checks: '- 是否存在 select/read -> set/modify -> update 的 read-modify-write 更新链路。
+
+    - 并发更新同一行时是否通过 version 字段、affected rows == 0 冲突判断和有限重试保护。
+
+    - 是否可以改为数据库原子更新，例如 update set balance = balance + ?。
+
+    - 若已有单线程或分布式锁保护，需确认锁范围覆盖完整读写链路。
+
+    '

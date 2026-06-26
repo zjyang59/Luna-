@@ -1,0 +1,27 @@
+id: cpp.basis.basis_common.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Handle.*(Event|Notify)|.*(Event|Notify).*Start|Get.*Event|Query.*Event).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(DistributedLock|TryLock|SetNX|SETNX|IsProcessed|MarkProcessed|InsertOnce|Dedup|Idempot).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Create|Insert|Update|Delete|Deduct|Reward|Grant|Charge|Pay|Stock|ExecuteCoreLogic).*'
+message: 基础业务事件来源、一次性事件防重或写操作幂等性需要复核
+severity: warning
+metadata:
+  title: 基础业务事件与写操作防重
+  kind: pattern_context
+  category: business
+  domain: basis
+  subdomain: basis_common
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-basis/basis_common.md
+  checks: |
+    - 处理事件开始类通知时，是否优先使用通知携带的事件字段，避免立即补查未同步数据。
+    - 一次性事件是否同时具备跨实例互斥和已处理标记，避免只加锁但不防重放。
+    - 写操作是否具备幂等键、业务唯一键、事务、CAS、原子脚本或条件更新等保护。

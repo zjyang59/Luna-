@@ -1,0 +1,30 @@
+# Deprecated for ast-grep rule selection.
+#
+# review_config.yaml is only kept as a legacy place for execution knobs and
+# role-review settings. Do not use it to select ast-grep rules.
+# Use .luna.yaml plus .luna.rulesets.yaml instead.
+
+max_rules_per_block: 20
+parallel_review_threshold: 200
+graph_query_budget_per_block: 8
+evidence_rounds_per_suspicion: 2
+
+# Optional: override max_rules_per_block for selected paths.
+# path_rules:
+#   - name: generated code
+#     paths:
+#       - "generated/**"
+#     max_rules_per_block: 5
+
+# Role-based open review targets. If omitted, v3 enables bug_behavior by default.
+# Set review_roles: [] to disable role-based open review and keep rule-only review.
+# review_roles:
+#   - role_id: bug_behavior
+#     title: Bug / 行为风险审查
+#     objective: 发现锚定在新增代码行上的行为变化类 Bug。
+#     risk_focus:
+#       - 被新增调用隐藏的副作用
+#       - 调用方 / 被调方之间的锁、等待、阻塞交互
+#       - 状态、计数器和数据一致性
+#     required_probe_questions:
+#       - 新增调用是否会执行加锁、等待、阻塞、RPC、DB、缓存、MQ、回调或全局状态访问？

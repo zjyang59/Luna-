@@ -1,0 +1,61 @@
+id: cpp.concurrency.deadlock_lock_order
+language: Cpp
+rule:
+  any:
+  - matches: lock-call-while-holding-lock
+  - matches: blocking-wait-while-holding-lock
+  - matches: multi-lock-declaration
+utils:
+  lock-call-while-holding-lock:
+    all:
+    - kind: call_expression
+    - regex: (?i).*(\.|->|::)(lock|try_lock|rdlock|wrlock|Lock|TryLock|ReadLock|WriteLock).*
+    - inside:
+        all:
+        - kind: compound_statement
+        - has:
+            kind: declaration
+            regex: (?i).*(lock_guard|unique_lock|scoped_lock|BAIDU_SCOPED_LOCK|AutoLock|ReadLock|WriteLock|read.?lock|write.?lock).*
+            stopBy: end
+        stopBy: end
+  blocking-wait-while-holding-lock:
+    all:
+    - kind: call_expression
+    - regex: (?i).*(\.|->|::|\\b)(wait|join|get|sleep|usleep|bthread_join|pthread_join|brpc::Join).*
+    - inside:
+        all:
+        - kind: compound_statement
+        - has:
+            kind: declaration
+            regex: (?i).*(lock_guard|unique_lock|scoped_lock|BAIDU_SCOPED_LOCK|AutoLock|ReadLock|WriteLock|read.?lock|write.?lock).*
+            stopBy: end
+        stopBy: end
+  multi-lock-declaration:
+    all:
+    - kind: declaration
+    - regex: (?i).*(scoped_lock|std::lock|lock_guard|unique_lock).*(mutex|lock|rwlock).*(mutex|lock|rwlock).*
+  explicit-lock-call:
+    all:
+    - kind: call_expression
+    - regex: (?i).*(\.|->|::)(lock|try_lock|rdlock|wrlock|Lock|TryLock|ReadLock|WriteLock|BAIDU_SCOPED_LOCK).*
+message: Multiple or nested locks require deadlock and lock-order review
+severity: warning
+metadata:
+  title: 死锁与锁顺序
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: deadlock_lock_order
+  severity: high
+  source_spec: general-spec/concurrency.md
+  checks: '- 同一作用域或调用链中持有多把锁时，是否有全局一致的加锁顺序。
+
+    - 嵌套加锁前是否可能调用外部函数、RPC、回调、日志钩子或等待操作，导致锁重入或反向加锁。
+
+    - 是否存在手动 lock()/unlock() 的异常返回、continue/break/return 路径漏解锁；能否改用 RAII 锁。
+
+    - try_lock 失败路径是否完整降级，是否避免在持有其他锁时自旋或阻塞等待。
+
+    - 读写锁升级、降级或多锁组合是否可能与其他路径形成 ABBA 死锁。
+
+    '

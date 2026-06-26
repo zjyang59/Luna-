@@ -1,0 +1,33 @@
+id: cpp.concurrency.blocking_wait
+language: Cpp
+rule:
+  any:
+  - matches: member-blocking-wait
+  - matches: free-blocking-wait
+constraints:
+  FUNC:
+    regex: (?i).*(\.|->)(get|wait|join)$
+  FREE_FUNC:
+    regex: (?i)^(brpc::Join|bthread_join|pthread_join|waitpid|sleep|usleep)$
+utils:
+  member-blocking-wait:
+    pattern: $FUNC($$$ARGS)
+  free-blocking-wait:
+    pattern: $FREE_FUNC($$$ARGS)
+message: Blocking wait requires thread-pool and request-path review
+severity: warning
+metadata:
+  title: 线程池与阻塞
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: blocking_wait
+  severity: high
+  source_spec: general-spec/concurrency.md
+  checks: '- 是否在业务请求线程中 get()/join()/wait() 同步阻塞。
+
+    - 父子任务是否共用同一线程池，是否可能造成线程池饥饿或死锁。
+
+    - 异步链路是否可改为回调、投递或拆分线程池。
+
+    '

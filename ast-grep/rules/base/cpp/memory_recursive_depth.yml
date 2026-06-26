@@ -1,0 +1,27 @@
+id: cpp.memory.recursive_depth
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: function_definition
+    - regex: (?i).*(dfs|recur|recursive|traverse|depth).*
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(dfs|recur|recursive|traverse|depth).*
+message: Recursive/depth-sensitive code requires depth limit review
+severity: warning
+metadata:
+  title: 递归深度控制
+  kind: pattern_context
+  category: base
+  domain: memory
+  subdomain: recursive_depth
+  severity: high
+  source_spec: general-spec/memory-oom.md
+  checks: '- 递归是否有明确终止条件。
+
+    - 是否限制最大深度，递归入参是否带 depth 并做上限检查。
+
+    - 可改迭代时是否优先迭代，避免栈溢出。
+
+    '

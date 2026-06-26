@@ -1,0 +1,25 @@
+id: cpp.cache.redis_write_ttl
+language: Cpp
+rule:
+  all:
+  - pattern: $FUNC($$$ARGS)
+constraints:
+  FUNC:
+    regex: (?i).*(redis|cache|kv).*(set|hset|hmset|sadd|zadd|lpush|rpush|incr|decr).*
+message: Redis/cache write requires TTL and avalanche review
+severity: warning
+metadata:
+  title: TTL 与雪崩防护
+  kind: pattern_context
+  category: base
+  domain: cache
+  subdomain: redis_ttl_avalanche
+  severity: high
+  source_spec: general-spec/cache.md
+  checks: '- 新增缓存 key 是否设置 TTL，是否存在永久 key 或漏设置过期时间。
+
+    - TTL 是否有随机抖动，避免同批 key 同时失效造成缓存雪崩。
+
+    - 回源链路是否有限流或降级，避免缓存失效时打满下游。
+
+    '

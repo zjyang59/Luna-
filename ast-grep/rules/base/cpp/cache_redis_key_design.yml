@@ -1,0 +1,25 @@
+id: cpp.cache.redis_key_design
+language: Cpp
+rule:
+  all:
+  - pattern: $FUNC($$$ARGS)
+constraints:
+  FUNC:
+    regex: (?i).*(redis|cache|kv|memcache).*(get|mget|set|setex|hset|hget|sadd|zadd|lpush|expire|ttl|del|exists).*
+message: Redis/cache access requires key design review
+severity: warning
+metadata:
+  title: 缓存 Key 设计
+  kind: pattern_context
+  category: base
+  domain: cache
+  subdomain: redis_key_design
+  severity: medium
+  source_spec: general-spec/cache.md
+  checks: '- Redis/cache key 是否有清晰业务前缀，是否遵循 biz:module:key 风格。
+
+    - key 拼接是否避免空格、换行、引号等非法字符。
+
+    - 关键 key 是否有命名规范，避免不同业务复用或冲突。
+
+    '

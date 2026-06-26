@@ -1,0 +1,25 @@
+id: java.gift_pack.sdk_bypass
+language: Java
+rule:
+  any:
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*/reward/.*'
+  - all:
+    - kind: identifier
+    - regex: '(RewardReq|SendRewardReq|WebLiveInnerLiveRewardServiceImpl|LiveSendRewardReq)'
+  - pattern: new LiveSendRewardReq()
+message: Gift-pack reward should prefer SDK entry and platform validation chain
+severity: warning
+metadata:
+  title: 礼包发奖 SDK 接入
+  kind: pattern_context
+  category: base
+  domain: gift_pack
+  subdomain: sdk_entry
+  severity: high
+  source_spec: rules/java/gift-pack.md
+  checks: |
+    - 新接入是否优先通过 RemoteSendPack/SendPackReq，而不是直接依赖内部 reward model/service。
+    - 是否保留稳定 orderId，并理解礼包平台双层去重。
+    - 异步 Kafka 发奖链路是否补齐入队、消费、积压和完成监控。

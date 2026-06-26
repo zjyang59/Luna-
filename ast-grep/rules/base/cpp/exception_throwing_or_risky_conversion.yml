@@ -1,0 +1,32 @@
+id: cpp.exception.throwing_or_risky_conversion
+language: Cpp
+rule:
+  any:
+  - pattern: throw $EXPR
+  - matches: risky-conversion
+  - pattern: $OBJ.at($KEY)
+constraints:
+  FUNC:
+    regex: (?i)^(std::sto[ilulf]?|atoi|atol|atof)$
+utils:
+  risky-conversion:
+    pattern: $FUNC($$$ARGS)
+message: Exception-prone code requires no-throw and safe-conversion review
+severity: warning
+metadata:
+  title: 异常处理
+  kind: pattern_context
+  category: base
+  domain: exception
+  subdomain: no_throw_conversion
+  severity: high
+  source_spec: general-spec/exception-const.md
+  checks: '- 是否新增 throw 或依赖异常控制流程。
+
+    - stoi/stol/stod/std::map::at 等可能抛异常的函数是否有替代封装。
+
+    - atoi/atol/atof 等转换是否有错误处理与边界判断。
+
+    - map 查找是否可改为 find，避免 at 抛异常。
+
+    '

@@ -1,0 +1,22 @@
+id: java.logging.exception_stack
+language: Java
+rule:
+  any:
+  - pattern: $LOG.error($MSG, $E.getMessage())
+  - pattern: $LOG.warn($MSG, $E.getMessage())
+  - pattern: $LOG.error($MSG + $E.getMessage())
+  - pattern: $LOG.warn($MSG + $E.getMessage())
+message: Exception logging should preserve throwable stack
+severity: warning
+metadata:
+  title: 异常日志堆栈
+  kind: pattern_context
+  category: base
+  domain: logging
+  subdomain: exception_stack
+  severity: high
+  source_spec: rules/java/logging-comments.md
+  checks: |
+    - catch 块是否记录异常对象作为最后一个参数，保留完整堆栈。
+    - 是否只记录 e.getMessage() 导致排查信息不足。
+    - catch 后是否继续抛出或返回失败，避免调用方误判成功。

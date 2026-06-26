@@ -1,0 +1,29 @@
+id: cpp.room.group_mic.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(GroupMic|Mic|Invite.*Mic|Join.*Mic|Leave.*Mic|checkAndCleanDirtyMicInfo|Clean.*Mic|Lock|Version|Timestamp|Owner|isRobot|isNoLogin|isBannedMick).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(mic|seat|timestamp|version|owner|room_owner|target_uid|old_mic|status).*'
+  - all:
+    - kind: assignment_expression
+    - regex: '(?i).*(mic|seat|timestamp|version|status).*'
+message: 连麦状态机、并发版本、主播权限、目标用户合法性或旧麦位清理需要复核
+severity: warning
+metadata:
+  title: 连麦业务
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: group_mic
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/group_mic.md
+  checks: |
+    - 麦位状态是否按允许的状态机流转，不能跳跃或逆向流转。
+    - 并发写同一麦位是否使用 timestamp/version 检测冲突。
+    - 连麦邀请是否校验房间主播权限，目标用户是否通过登录、机器人、封禁等合法性检查。
+    - 用户换麦位时是否清理旧麦位数据，麦位操作是否加锁。
+    - 协议版本号是否正确设置和校验，兼容旧客户端。

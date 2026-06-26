@@ -1,0 +1,16 @@
+schema_version: 1
+
+# Default rulesets apply when no project path pattern matches.
+defaults:
+  rulesets:
+    - base
+
+# Monorepo projects can override rulesets by changed file path.
+projects:
+  - name: example-service
+    paths:
+      - "services/example/**"
+    rulesets:
+      - base
+      - example-service
+

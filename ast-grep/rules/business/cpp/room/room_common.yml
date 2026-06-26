@@ -1,0 +1,28 @@
+id: cpp.room.room_common.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(RoomCommon|RoomReport|Report|Trace|Audit|Compat|Legacy|Idempot|Dedup|State|Recommend|Review|Gateway|RoomAction).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(room|compat|legacy|report|trace|audit|idempot|dedup|state|window|filter).*'
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*(room|compat|legacy|report|audit|trace).*'
+message: 房间通用链路兼容、产品语义、上报完整性或幂等防重需要复核
+severity: warning
+metadata:
+  title: 房间通用业务
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: room_common
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/room_common.md
+  checks: |
+    - 通用网关、公共逻辑、旧逻辑下线和兼容分支是否符合现网约束。
+    - 时间窗口、过滤范围、字段裁剪和接口语义是否与产品、客户端一致。
+    - 关键业务动作、状态流转、审核或推荐结果是否补齐统计上报、轨迹埋点和审计字段。
+    - 会产生状态变更、计数累计或会话推进的操作是否具备稳定幂等键和重复请求保护。

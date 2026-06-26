@@ -1,0 +1,28 @@
+id: cpp.gift.cache_consistency.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*((Use|Return|Add|Edit|Update|Delete|Insert|Save).*(Gift|Coupon|Contribution|Config)|UpdateCouponsInDB|UpdateContributionInDB).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Del|Delete|Expire|Clear|SetEx|MSet|Repair.*Cache|CallRepairService|GIFT_COMMON_ALARM|cache_cleanup).*'
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*gift:.*'
+message: 礼物业务数据变更、跨服务缓存清理或缓存 Key/TTL 设计需要复核
+severity: warning
+metadata:
+  title: 礼物缓存一致性
+  kind: pattern_context
+  category: business
+  domain: gift
+  subdomain: cache_consistency
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-gift/cache_consistency.md
+  checks: |
+    - 增删改数据成功后是否同步更新或删除用户、礼物、活动等相关缓存 key。
+    - 跨服务数据变更是否通过 repair 接口或消息队列通知相关服务清理缓存。
+    - 缓存删除失败是否有日志、监控、告警或重试，不能静默失败。
+    - 缓存 key 是否有明确业务前缀和合理 TTL，支持后续清理。

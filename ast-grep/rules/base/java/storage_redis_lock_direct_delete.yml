@@ -1,0 +1,28 @@
+id: java.storage.redis_lock_direct_delete
+language: Java
+rule:
+  any:
+  - pattern: $CACHE.deleteCache($KEY)
+  - pattern: $CACHE.delete($KEY)
+  - pattern: $CACHE.del($KEY)
+  - pattern: $REDIS.delete($KEY)
+constraints:
+  KEY:
+    regex: (?i).*(lock|mutex|owner|token).*
+message: Redis lock delete requires compare-and-delete review
+severity: warning
+metadata:
+  title: Redis 分布式锁释放
+  kind: pattern_context
+  category: base
+  domain: storage
+  subdomain: redis_lock
+  severity: high
+  source_spec: rules/java/redis-key.md
+  checks: '- 释放 Redis 分布式锁时是否使用 compare-and-delete，确认 value/token 属于当前持有者后再删除。
+
+    - 是否存在直接 deleteCache(lockKey)/delete(lockKey) 导致误删他人锁的风险。
+
+    - 锁 value 是否具备唯一 token，释放脚本是否原子执行。
+
+    '

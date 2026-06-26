@@ -1,0 +1,25 @@
+id: cpp.room.robot.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Robot|InsertRobotTask|Task|RoomState|OpenLive|CloseLive|Country|reportActionToHive|Hive).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(robot|task|room_state|live|country|hive|room_id).*'
+message: 机器人任务防重、房间状态、国家码或 Hive 上报需要复核
+severity: warning
+metadata:
+  title: 机器人业务
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: robot
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/robot.md
+  checks: |
+    - 同时插入多个机器人任务时，任务标识是否唯一，避免重复任务。
+    - 开播/关播等房间状态是否正确维护并与任务执行一致。
+    - 机器人是否按国家码正确分配。
+    - 新增机器人任务构建或执行时是否调用 reportActionToHive 上报。

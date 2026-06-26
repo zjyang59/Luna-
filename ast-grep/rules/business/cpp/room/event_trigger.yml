@@ -1,0 +1,27 @@
+id: cpp.room.event_trigger.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Trigger|Event|RoomEvent|Timer|Schedule|Poll|Fetch|Notify|Subscribe|Dispatch).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(trigger|event|timer|interval|state|room_id|frequency).*'
+  - all:
+    - kind: for_statement
+    - regex: '(?i).*(Trigger|Event|Poll|Fetch|Notify).*'
+message: 房间事件触发器职责、状态生命周期或触发频率需要复核
+severity: warning
+metadata:
+  title: 房间事件触发
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: event_trigger
+  severity: medium
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/event_trigger.md
+  checks: |
+    - 触发器是否只做轻量判定和派发，避免同步执行复杂耗时逻辑。
+    - 触发器状态是否有明确存储位置、生命周期和清理策略。
+    - 新事件源是通知还是主动拉取，触发频率、限流和失败兜底是否明确。

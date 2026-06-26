@@ -1,0 +1,24 @@
+id: java.cross_region.feign_client
+language: Java
+rule:
+  any:
+  - all:
+    - kind: annotation
+    - regex: '(?s).*FeignClient.*'
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*(feign|sg|singapore|europe|america|forwardUid|WebLiveFeignForwardApi).*'
+message: Feign/cross-region call requires routing and timeout review
+severity: warning
+metadata:
+  title: 跨大洲 Feign 回源
+  kind: pattern_context
+  category: base
+  domain: cross_region
+  subdomain: feign_forward
+  severity: high
+  source_spec: rules/java/cross-region.md
+  checks: |
+    - 下游服务是否全球部署；欧洲/美洲请求是否需要回源新加坡。
+    - 是否配置 @WebLiveFeignForwardApi / forwardUid / methodName 等回源参数。
+    - 跨洲调用是否配置合理 connect/read timeout。

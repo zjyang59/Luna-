@@ -1,0 +1,27 @@
+id: cpp.cache.in_process_cache
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(memcache|mem_cache|MemCache|MemCache2|PingPongMap|local.?cache|lru).*
+  - all:
+    - kind: declaration
+    - regex: (?i).*(memcache|mem_cache|MemCache|MemCache2|PingPongMap|local.?cache|lru|static\s+std::(map|unordered_map)).*
+message: In-process cache requires capacity and TTL review
+severity: warning
+metadata:
+  title: 进程内缓存
+  kind: pattern_context
+  category: base
+  domain: cache
+  subdomain: in_process_cache
+  severity: high
+  source_spec: general-spec/cache.md
+  checks: '- 是否优先使用 common-cpp 中 mem_cache 相关公共库，例如 MemCache2/PingPongMap。
+
+    - 是否设置容量上限、TTL、随机过期和清理参数。
+
+    - common-cpp 库未覆盖时，是否说明原因并评估沉淀公共能力。
+
+    '

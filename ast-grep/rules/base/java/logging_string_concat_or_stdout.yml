@@ -1,0 +1,23 @@
+id: java.logging.string_concat_or_stdout
+language: Java
+rule:
+  any:
+  - pattern: $LOG.info($MSG + $$$REST)
+  - pattern: $LOG.warn($MSG + $$$REST)
+  - pattern: $LOG.error($MSG + $$$REST)
+  - pattern: System.out.println($$$ARGS)
+  - pattern: System.err.println($$$ARGS)
+message: Logging should use placeholders, context fields, and avoid stdout
+severity: warning
+metadata:
+  title: 日志拼接与标准输出
+  kind: pattern_context
+  category: base
+  domain: logging
+  subdomain: log_content
+  severity: medium
+  source_spec: rules/java/logging-comments.md
+  checks: |
+    - 日志是否使用占位符 {} 而非字符串拼接。
+    - 关键日志是否包含 uid/orderId/roomId 等业务标识。
+    - 是否避免 System.out/System.err 和敏感信息直出。

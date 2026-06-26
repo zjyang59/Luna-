@@ -1,0 +1,27 @@
+id: cpp.cache.penetration_backfill
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: if_statement
+    - regex: (?i).*(miss|not.?found|empty|fallback|bloom|回源|穿透).*
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(miss|not.?found|fallback|bloom|backfill|load.*db|query.*db|回源|穿透).*
+message: Cache miss/backfill path requires penetration protection review
+severity: warning
+metadata:
+  title: 防穿透与回源
+  kind: pattern_context
+  category: base
+  domain: cache
+  subdomain: penetration_backfill
+  severity: high
+  source_spec: general-spec/cache.md
+  checks: '- 缓存未命中路径是否有空值缓存、BloomFilter 或参数校验。
+
+    - 回源失败是否可观测，是否有日志、指标或告警。
+
+    - 是否禁止静默回源，避免异常流量直接打满 DB 或下游。
+
+    '

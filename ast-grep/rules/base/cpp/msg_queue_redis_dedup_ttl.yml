@@ -1,0 +1,27 @@
+id: cpp.msg_queue.redis_dedup_ttl
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(redis|cache|kv).*(dedup|msg.?id|order.?id|SetEx|Expire|Eval|Lua).*
+  - all:
+    - kind: string_literal
+    - regex: (?i).*(dedup|msg.?id|order.?id).*
+message: Redis-assisted message dedup requires TTL and atomicity review
+severity: warning
+metadata:
+  title: Redis 协同规则
+  kind: pattern_context
+  category: base
+  domain: msg_queue
+  subdomain: redis_dedup_ttl
+  severity: medium
+  source_spec: general-spec/msg-queue.md
+  checks: '- 去重 key 是否设置 TTL。
+
+    - Lua 是否保持单 key 原子语义。
+
+    - 多步操作是否可优先 Lua 原子化。
+
+    '

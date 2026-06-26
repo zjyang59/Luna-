@@ -1,0 +1,29 @@
+id: cpp.concurrency.distributed_lock
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(GlobalLock|global.?lock|tryLock|unlock|unLock|redis.?lock|distributed.?lock).*
+  - all:
+    - kind: declaration
+    - regex: (?i).*(GlobalLock|global.?lock|redis.?lock|distributed.?lock).*
+message: Distributed lock usage requires TTL and release review
+severity: warning
+metadata:
+  title: 分布式锁
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: distributed_lock
+  severity: high
+  source_spec: general-spec/concurrency.md
+  checks: '- 跨进程互斥是否优先使用 common-cpp 中 GlobalLock 公共库。
+
+    - 锁 key 是否业务唯一且可观测。
+
+    - 锁 TTL 与续约间隔是否合理，失败路径是否释放锁。
+
+    - common-cpp 库未覆盖时，是否说明原因并评估沉淀。
+
+    '

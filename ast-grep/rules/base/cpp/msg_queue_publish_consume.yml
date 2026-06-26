@@ -1,0 +1,29 @@
+id: cpp.msg_queue.publish_consume
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(\b(kafka|topic|partition|producer|consumer|mq|msg_?queue|queue|publish|produce|send|consume|commit|ack)\b|OnEvent|HandleEvent).*
+  - all:
+    - kind: function_definition
+    - regex: (?i).*(OnEvent|OnMessage|\bConsume\b|\bConsumer\b|HandleEvent|HandleMessage).*
+message: Message queue path requires ordering and idempotency review
+severity: warning
+metadata:
+  title: 消息队列顺序与幂等
+  kind: pattern_context
+  category: base
+  domain: msg_queue
+  subdomain: publish_consume
+  severity: high
+  source_spec: general-spec/msg-queue.md
+  checks: '- 业务是否依赖跨 topic/partition 的全局顺序。
+
+    - 是否按 msg_id/order_id 做幂等去重。
+
+    - 乱序与重复消费是否有告警。
+
+    - 是否使用状态机或幂等层处理乱序。
+
+    '

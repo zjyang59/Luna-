@@ -1,0 +1,21 @@
+id: java.concurrency.threadpool_executor_naming
+language: Java
+rule:
+  pattern: new ThreadPoolExecutor($$$ARGS)
+message: ThreadPoolExecutor requires named ThreadFactory and rejection policy review
+severity: warning
+metadata:
+  title: ThreadPoolExecutor 线程命名与容量
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: threadpool_naming
+  severity: medium
+  source_spec: rules/java/concurrency.md
+  checks: '- ThreadPoolExecutor 是否显式传入 ThreadFactory，并通过 setNameFormat 或等价方式指定有意义的线程名。
+
+    - 是否显式设置有界队列和拒绝策略。
+
+    - 父子任务是否可能共用该线程池并出现阻塞等待。
+
+    '

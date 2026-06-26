@@ -1,0 +1,27 @@
+id: cpp.security.sensitive_field
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(phone|email|mobile|address|id.?card|passport|credential|real.?name|set_phone|set_email|clear_email|mask).*
+  - all:
+    - kind: field_expression
+    - regex: (?i).*(phone|email|mobile|address|id.?card|passport|credential|real.?name).*
+message: Sensitive field access requires masking and caller-identity review
+severity: warning
+metadata:
+  title: 敏感字段脱敏
+  kind: pattern_context
+  category: base
+  domain: security
+  subdomain: sensitive_field
+  severity: high
+  source_spec: general-spec/security.md
+  checks: '- 手机号、邮箱、证件号、详细地址等敏感字段是否默认不直接透出。
+
+    - 是否按调用方身份做脱敏或裁剪返回。
+
+    - 管理员或本人可见逻辑是否有明确鉴权。
+
+    '

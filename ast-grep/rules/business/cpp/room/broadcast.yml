@@ -1,0 +1,29 @@
+id: cpp.room.broadcast.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Broadcast|Chat|Public|Message|SendBroadcastMessage|Check.*Message|Sensitive|RateLimit|WhiteList|Country|Json|Tag|resCode|set_resCode).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(reportUserChatEvent|Report.*Chat|Report.*Message|Audit).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(msg|message|tag|res.?code|room_id|uid|country|rate|white|sensitive).*'
+message: 公屏消息检查链、上报、配置兜底、频控维度或返回码语义需要复核
+severity: warning
+metadata:
+  title: 公屏消息业务
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: broadcast
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/broadcast.md
+  checks: |
+    - 公屏消息检查链是否按固定顺序执行，失败是否立即返回。
+    - 检查成功或失败是否都调用 reportUserChatEvent 等链路上报。
+    - 依赖配置的白名单、国家码、敏感词、特殊 tag 是否有明确兜底。
+    - 频控维度是 uid、room 还是 uid+room 是否明确。
+    - resCode 与客户端语义是否保持兼容，不随意修改。

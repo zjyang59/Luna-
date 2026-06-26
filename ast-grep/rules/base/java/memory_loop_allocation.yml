@@ -1,0 +1,27 @@
+id: java.memory.loop_allocation
+language: Java
+rule:
+  any:
+  - all:
+    - kind: for_statement
+    - regex: '(?s).*\bnew\s+[A-Z][A-Za-z0-9_]*\s*\(.*'
+  - all:
+    - kind: enhanced_for_statement
+    - regex: '(?s).*\bnew\s+[A-Z][A-Za-z0-9_]*\s*\(.*'
+  - all:
+    - kind: while_statement
+    - regex: '(?s).*\bnew\s+[A-Z][A-Za-z0-9_]*\s*\(.*'
+message: Allocation inside loop requires memory and upper-bound review
+severity: warning
+metadata:
+  title: 循环内大量对象创建
+  kind: pattern_context
+  category: base
+  domain: memory
+  subdomain: loop_allocation
+  severity: medium
+  source_spec: rules/java/memory-oom.md
+  checks: |
+    - 循环次数是否有明确上限，是否可能因大结果集导致 OOM。
+    - 临时对象是否可复用或批量处理。
+    - 时间戳/分页边界是否会导致循环范围异常放大。

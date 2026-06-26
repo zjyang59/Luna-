@@ -1,0 +1,24 @@
+id: java.concurrency.executors_factory
+language: Java
+rule:
+  pattern: Executors.$METHOD($$$ARGS)
+constraints:
+  METHOD:
+    regex: ^(newFixedThreadPool|newSingleThreadExecutor|newCachedThreadPool|newScheduledThreadPool|newSingleThreadScheduledExecutor|newWorkStealingPool)$
+message: Executors factory usage requires explicit ThreadPoolExecutor review
+severity: warning
+metadata:
+  title: 禁止使用 Executors 创建线程池
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: threadpool_factory
+  severity: high
+  source_spec: rules/java/concurrency.md
+  checks: '- 线程池是否通过 ThreadPoolExecutor 显式创建，避免 Executors 隐藏无界队列或线程数策略。
+
+    - corePoolSize/maxPoolSize/queueCapacity/rejectionPolicy 是否明确且符合业务容量。
+
+    - 是否指定有意义的线程名称方便线上排查。
+
+    '

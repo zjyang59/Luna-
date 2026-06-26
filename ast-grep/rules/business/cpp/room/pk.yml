@@ -1,0 +1,29 @@
+id: cpp.room.pk.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Pk|PK|Invite|Session|sessionId|getPkServiceMaster|Master|Route|handleConditionFailure|ErrorCode|Report|Previous|Last.*Session|Clean.*Session).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(pk|session|session_id|sessionId|room_id|from_room|to_room|master|route|error|ret).*'
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*(pk|session|invite|master|room).*'
+message: PK 类型路由、邀请前置条件、Session 幂等一致性或错误上报需要复核
+severity: warning
+metadata:
+  title: 房间 PK 连线
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: pk
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/pk.md
+  checks: |
+    - 1v1、团战、多人 PK、match 等类型是否正确识别并路由到对应逻辑。
+    - 发起邀请前是否完成主播身份、房间状态、目标可邀请性等前置检查。
+    - 新连线前是否处理双方上一场未结束连线。
+    - sessionId 是否用于状态管理和幂等保护，时间戳和大区主点同步是否保证一致性。
+    - 错误码映射、监控上报、uid 与 roomId 一致性校验是否完整。

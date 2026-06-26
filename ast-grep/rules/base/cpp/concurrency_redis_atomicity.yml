@@ -1,0 +1,25 @@
+id: cpp.concurrency.redis_atomicity
+language: Cpp
+rule:
+  all:
+  - pattern: $FUNC($$$ARGS)
+constraints:
+  FUNC:
+    regex: (?i).*(redis|cache|kv).*(incr|decr|hincrby|multi|exec|watch|eval|script|pipeline).*
+message: Redis multi-step update requires atomicity review
+severity: warning
+metadata:
+  title: Redis 原子性
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: redis_atomicity
+  severity: high
+  source_spec: general-spec/concurrency.md
+  checks: '- 多步改写是否存在竞态。
+
+    - incr/decr 后的回滚逻辑是否安全，是否可能跨 key 非原子回滚。
+
+    - 是否可合并为 Lua 或事务原子操作。
+
+    '

@@ -1,0 +1,29 @@
+id: java.storage.redis_lua_crossslot
+language: Java
+rule:
+  any:
+  - all:
+    - pattern: '"$SCRIPT"'
+    - regex: (?is).*redis\.call.*KEYS\[[2-9][0-9]*\].*
+  - all:
+    - pattern: '"$SCRIPT"'
+    - regex: (?is).*KEYS\[[2-9][0-9]*\].*redis\.call.*
+message: Redis Lua script with multiple KEYS requires cluster slot review
+severity: warning
+metadata:
+  title: Redis Lua 脚本集群模式 CROSSSLOT
+  kind: pattern_context
+  category: base
+  domain: storage
+  subdomain: redis_lua_crossslot
+  severity: high
+  source_spec: rules/java/redis-key.md
+  checks: '- Redis Cluster 下一个 Lua 脚本是否操作多个 Key，是否可能触发 CROSSSLOT。
+
+    - 是否可以使用 CommonLuaService 公共库组件。
+
+    - 多 Key 场景是否通过 hash tag 保证同一 slot。
+
+    - 单 Key 脚本不应被判定为问题。
+
+    '

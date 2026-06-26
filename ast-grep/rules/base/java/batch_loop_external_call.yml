@@ -1,0 +1,27 @@
+id: java.batch.loop_external_call
+language: Java
+rule:
+  any:
+  - all:
+    - kind: for_statement
+    - regex: '(?is).*\b(sendReward|sendPack|insert|update|select|query|http|feign|redis|kafkaTemplate\.send)\b.*'
+  - all:
+    - kind: enhanced_for_statement
+    - regex: '(?is).*\b(sendReward|sendPack|insert|update|select|query|http|feign|redis|kafkaTemplate\.send)\b.*'
+  - all:
+    - kind: while_statement
+    - regex: '(?is).*\b(sendReward|sendPack|insert|update|select|query|http|feign|redis|kafkaTemplate\.send)\b.*'
+message: Loop with external call requires batch, timeout, and backpressure review
+severity: warning
+metadata:
+  title: 批量循环外部调用
+  kind: pattern_context
+  category: base
+  domain: batch
+  subdomain: loop_external_call
+  severity: medium
+  source_spec: rules/java/batch-operation.md
+  checks: |
+    - 循环内是否重复 RPC/DB/Redis/Kafka/发奖调用，是否容易超时或压垮下游。
+    - 是否需要批量接口、异步队列、分片限速或最大条数保护。
+    - 发奖类循环是否可合并发放，避免同一 uid 大批量排队。

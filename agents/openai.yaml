@@ -1,0 +1,7 @@
+interface:
+  display_name: "Luna"
+  short_description: "Snapshot-based AI code review"
+  default_prompt: "Use $luna to review this commit, MR, or PR with snapshot evidence and added-line anchored findings."
+
+policy:
+  allow_implicit_invocation: true

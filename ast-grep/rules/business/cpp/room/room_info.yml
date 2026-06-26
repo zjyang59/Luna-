@@ -1,0 +1,27 @@
+id: cpp.room.room_info.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(RoomInfo|GetRoomInfo|RoomInfoFrom|MemCache|MemCacheHolder|my_conf|UserDAO|DataSource|LiveRoom|CloseRoom|Redis|DB).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(room_info|roomInfo|memcache|source|datasource|live|close|my_conf|userdao).*'
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*(room_info|broom_room_info_brpc|MemCacheHolder|my_conf|UserDAO).*'
+message: 房间信息服务废弃模块新增逻辑或房间数据来源选型需要复核
+severity: warning
+metadata:
+  title: 房间信息服务
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: room_info
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/room_info.md
+  checks: |
+    - broom_room_info_brpc 中已废弃模块是否仍在新增能力，应优先迁移或复用新链路。
+    - 房间数据来源的语义、时效和生命周期是否与业务需求匹配。
+    - 缓存、实时源、DB 源之间的回源和降级行为是否清楚，避免关播后读不到数据或口径不一致。

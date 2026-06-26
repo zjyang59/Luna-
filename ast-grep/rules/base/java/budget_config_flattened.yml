@@ -1,0 +1,21 @@
+id: java.budget.config_flattened
+language: Java
+rule:
+  any:
+  - pattern: $MAP.put("budget", $$$ARGS)
+  - pattern: $MAP.put("budgetMonth", $$$ARGS)
+  - pattern: $MAP.put("budgetCtry", $$$ARGS)
+message: Budget fields should usually be nested in budgetConfig JSON
+severity: warning
+metadata:
+  title: 预算参数隔离
+  kind: pattern_context
+  category: base
+  domain: budget
+  subdomain: budget_config
+  severity: high
+  source_spec: rules/java/budget-isolation.md
+  checks: |
+    - 礼包发奖 otherParam 是否使用 budgetConfig 作为 key，而不是平铺 budget/budgetMonth/budgetCtry。
+    - budgetMonth、budgetCtry 口径是否和产品/财务确认。
+    - 灰度/回归是否避免误扣线上预算。

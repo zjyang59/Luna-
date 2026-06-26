@@ -1,0 +1,26 @@
+id: java.db.offset_pagination
+language: Java
+rule:
+  any:
+  - all:
+    - kind: string_literal
+    - regex: '(?is).*\blimit\s+\d+\s*,\s*\d+.*'
+  - all:
+    - kind: string_literal
+    - regex: '(?is).*\boffset\b.*'
+  - pattern: $WRAPPER.last($SQL)
+message: Pagination SQL requires LIMIT bounds and cursor review
+severity: warning
+metadata:
+  title: SQL 分页游标
+  kind: pattern_context
+  category: base
+  domain: db
+  subdomain: pagination
+  severity: high
+  source_spec: rules/java/db.md
+  checks: |
+    - 是否显式 LIMIT 且有上限保护。
+    - 是否避免 limit m,n / offset 分页，改为游标翻页。
+    - 游标字段是否和 ORDER BY 字段一致并稳定。
+    - MyBatis last(...) 是否拼入未校验参数。

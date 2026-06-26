@@ -1,0 +1,29 @@
+id: cpp.room.list.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(BuildRoomList|RoomList|addedUids|Ban|Degrade|Top|Recommend|Fallback|RoomBasicInfo|fetchNum|lastFetchNum|roomAttrEx|Country|Region|Insert|Sort|Filter).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(version|addedUids|ban|degrade|top|recommend|fallback|fetchNum|lastFetchNum|roomAttrEx|country|region|room_type).*'
+  - all:
+    - kind: for_statement
+    - regex: '(?i).*(room|list|uid|recommend|filter).*'
+message: 房间列表口径、版本可见性、去重、封禁降权、兜底或分页逻辑需要复核
+severity: warning
+metadata:
+  title: 房间列表业务
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: list
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/list.md
+  checks: |
+    - 列表构建、过滤、排序和推荐兜底是否符合产品口径、现网流量和客户端预期。
+    - 功能可见性是否按客户端版本判断，房间去重是否使用 addedUids 等集合。
+    - 封禁、降权、置顶、推荐兜底、国家地区过滤是否按标准口径处理。
+    - 房间类型判断是否使用 RoomBasicInfo 等标准方法。
+    - 分页是否正确处理 fetchNum、lastFetchNum，多人房麦位数是否基于 roomAttrEx。

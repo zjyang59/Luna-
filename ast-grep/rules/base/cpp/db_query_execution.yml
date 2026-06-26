@@ -1,0 +1,35 @@
+id: cpp.db.query_execution
+language: Cpp
+rule:
+  any:
+  - matches: db-client-call
+  - matches: db-free-call
+constraints:
+  FUNC:
+    regex: (?i).*(mysql|db|sql|dao|wrapper|client).*(query|execute|exec|select|insert|update|delete).*
+  FREE_FUNC:
+    regex: (?i)^(query|execute|exec|select|insert|update|delete|SETUP_MYSQL_CONTEXT)$
+utils:
+  db-client-call:
+    pattern: $FUNC($$$ARGS)
+  db-free-call:
+    pattern: $FREE_FUNC($$$ARGS)
+message: Database query path requires pagination, index and slow-query review
+severity: warning
+metadata:
+  title: SQL 执行与慢查询
+  kind: pattern_context
+  category: base
+  domain: db
+  subdomain: query_execution
+  severity: high
+  source_spec: general-spec/db-query.md
+  checks: '- SQL 是否命中索引，发布前是否执行 explain 与必要压测。
+
+    - 是否有慢查询监控，超过阈值是否告警。
+
+    - 变更是否经过 DBA 确认。
+
+    - 查询结果规模是否受控，是否避免下游放大。
+
+    '

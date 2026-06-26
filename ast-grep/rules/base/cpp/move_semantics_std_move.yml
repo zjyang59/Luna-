@@ -1,0 +1,27 @@
+id: cpp.move_semantics.std_move_review
+language: Cpp
+rule:
+  all:
+  - kind: call_expression
+  - has:
+      field: function
+      regex: ^std::move$
+      stopBy: neighbor
+message: std::move usage requires move semantics review
+severity: warning
+metadata:
+  title: 右值引用与移动语义
+  kind: pattern_context
+  category: base
+  domain: cpp
+  subdomain: move_semantics
+  severity: medium
+  checks: "- 可移动类型是否提供移动构造/赋值函数。\n- 是否移动局部变量后再次访问。\n- 函数返回时是否刻意使用 std::move，返回局部大对象时应优先依赖\
+    \ RVO/NRVO。\n- 使用 std::move 传递即将销毁的栈上对象时，移动后不应再次访问源对象。\n\n正例：使用 std::move 传递即将销毁的对象，且源对象之后不再访问。\n\
+    ```cpp\nvoid processData(std::string data) {\n    std::string local_data = std::move(data);\n\
+    \    use(local_data);\n}\n```\n\n正例：函数返回局部大对象时直接返回，依赖 RVO/NRVO，不必刻意使用 std::move。\n\
+    ```cpp\nstd::vector<int> getLargeVector() {\n    std::vector<int> result;\n  \
+    \  return result;\n}\n```\n\n反例：移动局部变量后再次访问源对象。\n```cpp\nvoid processData(std::string\
+    \ data) {\n    std::string local_data = std::move(data);\n    use(data);\n}\n\
+    ```\n\n反例：函数返回局部对象时刻意使用 std::move，会阻止 RVO 优化。\n```cpp\nstd::vector<int> getLargeVector()\
+    \ {\n    std::vector<int> result;\n    return std::move(result);\n}\n```\n"

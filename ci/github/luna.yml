@@ -1,0 +1,63 @@
+name: Luna
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  luna:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Luna
+        run: |
+          python -m pip install -U pip
+          python -m pip install -e .
+
+      - name: Sync rulesets
+        run: |
+          luna ruleset sync \
+            --repo-path . \
+            --cache-dir "$HOME/.cache/luna/rulesets"
+
+      - name: Prepare review package
+        run: |
+          git fetch origin "${{ github.base_ref }}"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          BASE_SHA="$(git merge-base HEAD "origin/${{ github.base_ref }}")"
+          luna prepare \
+            --repo-path . \
+            --commit-id "$HEAD_SHA" \
+            --base-commit "$BASE_SHA" \
+            --ruleset-cache-dir "$HOME/.cache/luna/rulesets" \
+            --ast-grep-runner local
+          echo "HEAD_SHA=$HEAD_SHA" >> "$GITHUB_ENV"
+
+      - name: Run AI review
+        env:
+          LUNA_API_KEY: ${{ secrets.LUNA_API_KEY }}
+          LUNA_MODEL: ${{ vars.LUNA_MODEL }}
+        run: |
+          luna review \
+            --repo-path . \
+            --commit-id "$HEAD_SHA" \
+            --enable-tools \
+            --cache \
+            --concurrency 4
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: luna
+          path: .code-review/

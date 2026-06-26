@@ -1,0 +1,30 @@
+id: cpp.integer.width_sign
+language: Cpp
+rule:
+  any:
+  - pattern: int $NAME
+  - pattern: long $NAME
+  - pattern: short $NAME
+  - pattern: unsigned $TYPE $NAME
+  - pattern: size_t $NAME
+  - pattern: uint8_t $NAME
+  - pattern: uint16_t $NAME
+  - pattern: uint32_t $NAME
+  - pattern: uint64_t $NAME
+message: Integer declaration requires width and signedness review
+severity: warning
+metadata:
+  title: 整型边界
+  kind: pattern_context
+  category: base
+  domain: integer
+  subdomain: width_sign
+  severity: medium
+  source_spec: general-spec/exception-const.md
+  checks: '- 需要明确宽度的场景是否使用 int8_t/int16_t/int32_t/int64_t 等定宽整型。
+
+    - 非 id 场景是否避免无符号类型，防止隐式提升导致溢出或比较异常。
+
+    - 是否存在有符号与无符号混合运算。
+
+    '

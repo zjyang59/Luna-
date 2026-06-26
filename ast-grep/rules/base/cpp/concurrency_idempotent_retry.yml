@@ -1,0 +1,27 @@
+id: cpp.concurrency.idempotent_retry
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(retry|idempot|order.?id|request.?id|dedup|send.*reward|grant|create|update|write).*
+  - all:
+    - kind: if_statement
+    - regex: (?i).*(retry|idempot|order.?id|request.?id|dedup).*
+message: Write/retry path requires idempotency review
+severity: warning
+metadata:
+  title: 幂等与重试安全
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: idempotent_retry
+  severity: high
+  source_spec: general-spec/concurrency.md
+  checks: '- 写操作是否携带 order_id/request_id 等业务唯一键。
+
+    - 重试是否可能导致重复扣减、重复发奖或重复写入。
+
+    - 重试逻辑是否只在幂等保护下执行。
+
+    '

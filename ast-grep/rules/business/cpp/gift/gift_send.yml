@@ -1,0 +1,29 @@
+id: cpp.gift.gift_send.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(SendGift|GiftSend|Send.*Gift|UseGift|Debit|Deduct|Charge|Pay|Balance|SETNX|SetNX|Idempot|Black.?List|Permission|Risk|Check.*Gift).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(seq_id|seqid|from_uid|to_uid|room_uid|room_id|gift_count|gift_id|balance|black).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Rollback|Compensat|BeginTransaction|Commit|Order|Record|Alarm).*'
+message: 送礼金额、事务一致性、幂等、黑名单权限或参数完整性需要复核
+severity: warning
+metadata:
+  title: 送礼业务安全
+  kind: pattern_context
+  category: business
+  domain: gift
+  subdomain: gift_send
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-gift/gift_send.md
+  checks: |
+    - 送礼前是否校验余额、礼物金额、gift_count 上限和大额风控。
+    - 扣费、送礼记录、失败回滚或补偿是否保持事务一致性。
+    - 同一 seq_id/from_uid/to_uid 等业务键是否只处理一次，并设置合理 TTL。
+    - 黑名单、接收方权限、测试账号权限等检查是否在扣费前完成。
+    - seq_id、from_uid、to_uid、room_uid、room_id、gift_id、gift_count 等必填参数是否完整校验。

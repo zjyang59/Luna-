@@ -1,0 +1,30 @@
+id: cpp.db.pagination_bounds
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: string_literal
+    - regex: (?is).*\b(offset|limit)\b.*
+  - all:
+    - kind: if_statement
+    - regex: (?i).*(page|size|limit|offset|cursor).*
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(page|size|limit|offset|cursor).*
+message: Pagination code requires OFFSET and bounds review
+severity: warning
+metadata:
+  title: 分页与参数
+  kind: pattern_context
+  category: base
+  domain: db
+  subdomain: pagination_bounds
+  severity: high
+  source_spec: general-spec/db-query.md
+  checks: '- 是否避免大 OFFSET，优先基于有序字段或游标翻页。
+
+    - page/size/limit/offset 是否做上下界校验。
+
+    - 参数越界是否直接拒绝，避免大查询打满数据库。
+
+    '

@@ -1,0 +1,24 @@
+id: java.redis.write_without_ttl
+language: Java
+rule:
+  any:
+  - pattern: $REDIS.set($KEY, $VALUE)
+  - pattern: $REDIS.setCache($KEY, $VALUE)
+  - pattern: $OPS.set($KEY, $VALUE)
+  - pattern: $REDIS.lPush($$$ARGS)
+  - pattern: $REDIS.rPush($$$ARGS)
+  - pattern: $REDIS.hPut($$$ARGS)
+message: Redis write requires TTL, key design, and hot/big key review
+severity: warning
+metadata:
+  title: Redis 写入 TTL 与 Key 设计
+  kind: pattern_context
+  category: base
+  domain: redis
+  subdomain: write_ttl
+  severity: medium
+  source_spec: rules/java/redis-key.md
+  checks: |
+    - Redis 写入是否设置合理过期时间，避免长期脏数据或大 Key。
+    - Key 是否通过统一生成器生成，并包含环境/活动/用户等隔离维度。
+    - 列表/集合/Hash 写入是否配套 trim/expire 或大小上限。

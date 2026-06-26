@@ -1,0 +1,27 @@
+id: java.redis.forbidden_or_unbounded_command
+language: Java
+rule:
+  any:
+  - pattern: $REDIS.keys($$$ARGS)
+  - pattern: $REDIS.flushAll($$$ARGS)
+  - pattern: $REDIS.flushDb($$$ARGS)
+  - pattern: $REDIS.hGetAll($$$ARGS)
+  - pattern: $REDIS.hmgetall($$$ARGS)
+  - pattern: $REDIS.lrange($KEY, 0, -1)
+  - pattern: $REDIS.range($KEY, 0, -1)
+  - pattern: $REDIS.smembers($$$ARGS)
+  - pattern: $REDIS.zrange($KEY, 0, -1)
+message: Redis forbidden or unbounded command requires review
+severity: warning
+metadata:
+  title: Redis 禁用与大 Key 命令
+  kind: pattern_context
+  category: base
+  domain: redis
+  subdomain: forbidden_command
+  severity: high
+  source_spec: rules/java/redis-key.md
+  checks: |
+    - 是否使用 keys/flushall/hmgetall 等禁用命令。
+    - hgetall/lrange/smembers/zrange 是否限制返回数量并评估大 Key。
+    - 是否可改用 scan、分页或分片 key。

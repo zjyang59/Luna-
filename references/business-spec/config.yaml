@@ -1,0 +1,8 @@
+domains:
+  - name: gift
+    subdomains:
+      - gift_coupons
+      - function_param_semantic
+      - gift_query
+      - gift_config
+      - gift_send

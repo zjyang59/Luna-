@@ -1,0 +1,29 @@
+id: cpp.room.group_media.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(GroupMedia|Join.*Room|Anchor|Audience|SetRoomTypeFlag|RoomType|Family|Ban|Black.?List|Lock|TimerPush|Push.*Linkd|GroupInfo|Load.*Black).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(isPing|room_type|flag|anchor|audience|family|black|group_info|linkd).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(brpc|CallMethod|Remote|Async|Sync).*'
+message: 房间媒体进房身份、房间标志位、自动开播、锁保护或定时推送需要复核
+severity: warning
+metadata:
+  title: 房间媒体服务
+  kind: pattern_context
+  category: business
+  domain: room
+  subdomain: group_media
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-room/group_media.md
+  checks: |
+    - 主播和观众进房是否走不同检查流程，权限和状态校验是否区分。
+    - 房间类型标志位是否正确设置并传递给客户端和下游服务。
+    - 家族永续房自动开播是否检查主播封禁和家族信息。
+    - GA 重启触发的 isPing join 是否避免重置不该变更的状态。
+    - GroupInfo 状态更新是否加锁，定时推送数据是否完整且避免同步阻塞。

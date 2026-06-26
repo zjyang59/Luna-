@@ -1,0 +1,27 @@
+id: cpp.security.access_control
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: if_statement
+    - regex: (?i).*(white.?list|allow|auth|admin|permission|token|role|uid|page|size|amount|null|nullptr).*
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(white.?list|Allow|auth|admin|permission|token|role|validate|check|verify).*
+message: Input/access-control path requires validation review
+severity: warning
+metadata:
+  title: 输入与访问控制
+  kind: pattern_context
+  category: base
+  domain: security
+  subdomain: access_control
+  severity: high
+  source_spec: general-spec/security.md
+  checks: '- API/定时任务是否有白名单或访问控制，Consumer 场景除外。
+
+    - 分页、金额、边界、空值是否校验。
+
+    - 白名单失败是否快速返回并记录日志。
+
+    '

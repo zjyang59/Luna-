@@ -1,0 +1,32 @@
+id: cpp.memory.raw_resource
+language: Cpp
+rule:
+  any:
+  - pattern: new $TYPE($$$ARGS)
+  - pattern: new $TYPE[$SIZE]
+  - pattern: delete $PTR
+  - pattern: delete[] $PTR
+  - matches: c-raw-resource
+constraints:
+  FUNC:
+    regex: (?i)^(::)?(std::)?(malloc|calloc|realloc|free|fopen|fclose)$
+utils:
+  c-raw-resource:
+    pattern: $FUNC($$$ARGS)
+message: Raw resource management requires RAII/lifetime review
+severity: warning
+metadata:
+  title: RAII 与生命周期
+  kind: pattern_context
+  category: base
+  domain: memory
+  subdomain: raw_resource_raii
+  severity: high
+  source_spec: general-spec/memory-oom.md
+  checks: '- 是否避免裸 new/delete、malloc/free、fopen/fclose 等手工资源管理。
+
+    - 句柄、连接、缓冲区是否及时释放，异常或早返回路径是否泄漏。
+
+    - 是否可改为 RAII 封装或智能指针。
+
+    '

@@ -1,0 +1,21 @@
+id: java.timezone.raw_zone
+language: Java
+rule:
+  any:
+  - pattern: ZoneId.of($ARG)
+  - pattern: TimeZone.getTimeZone($ARG)
+  - pattern: ZoneOffset.of($ARG)
+message: Raw timezone parsing requires GMT/UTC/Etc and DST review
+severity: warning
+metadata:
+  title: 时区配置解析
+  kind: pattern_context
+  category: base
+  domain: timezone
+  subdomain: raw_zone
+  severity: medium
+  source_spec: rules/java/timezone.md
+  checks: |
+    - 时区配置是否由产品明确给出，是否了解 UTC/GMT/Etc/GMT 符号差异。
+    - 是否避免使用可能有夏令时的地区时区影响活动边界。
+    - 时间戳单位秒/毫秒是否一致。

@@ -1,0 +1,27 @@
+id: java.concurrency.blocking_wait
+language: Java
+rule:
+  any:
+  - pattern: $F.get($$$ARGS)
+  - pattern: $F.join($$$ARGS)
+  - pattern: $F.wait($$$ARGS)
+  - pattern: $T.sleep($$$ARGS)
+message: Blocking wait requires thread-pool starvation/deadlock review
+severity: warning
+metadata:
+  title: 线程池饥饿死锁
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: blocking_wait
+  severity: high
+  source_spec: rules/java/concurrency.md
+  checks: '- 是否在父任务中通过 Future.get()/join()/wait()/sleep() 阻塞等待子任务。
+
+    - 父子任务是否共用同一个线程池，线程池满时是否可能出现饥饿死锁。
+
+    - 是否可以改用 CompletableFuture.thenCompose()/thenApply() 等非阻塞组合方式。
+
+    - 必要阻塞场景是否拆分父子任务线程池并说明容量边界。
+
+    '

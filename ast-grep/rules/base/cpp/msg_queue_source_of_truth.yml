@@ -1,0 +1,27 @@
+id: cpp.msg_queue.source_of_truth
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: function_definition
+    - regex: (?is).*((redis|cache|local.?cache).*(mysql|db|dao|source.?of.?truth|truth)|(mysql|db|dao).*(redis|cache|local.?cache|source.?of.?truth|truth)).*
+  - all:
+    - kind: comment
+    - regex: (?i).*(source.?of.?truth|truth|local cache|本地缓存|真值).*
+message: State storage change requires single-source-of-truth review
+severity: warning
+metadata:
+  title: 单一数据源
+  kind: pattern_context
+  category: base
+  domain: msg_queue
+  subdomain: source_of_truth
+  severity: high
+  source_spec: general-spec/msg-queue.md
+  checks: '- 同一业务状态是否存在多个真值存储。
+
+    - 本地缓存是否仅做加速，失效或冲突时是否以真值源为准。
+
+    - 消息消费与 DB/Redis 状态更新之间是否有一致性策略。
+
+    '

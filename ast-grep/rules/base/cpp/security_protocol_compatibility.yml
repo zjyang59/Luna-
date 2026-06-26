@@ -1,0 +1,29 @@
+id: cpp.security.protocol_compatibility
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(set_|add_|mutable_|clear_|payload|size|ByteSize|Serialize|ParseFrom|INT16_MAX|error.?code|err.?code).*
+  - all:
+    - kind: if_statement
+    - regex: (?i).*(payload|size|INT16_MAX|version|compat|error.?code|err.?code).*
+message: Protocol change requires compatibility and size-limit review
+severity: warning
+metadata:
+  title: 协议与兼容性
+  kind: pattern_context
+  category: base
+  domain: security
+  subdomain: protocol_compatibility
+  severity: high
+  source_spec: general-spec/security.md
+  checks: '- YY 嵌套结构是否避免新增字段。
+
+    - string 字段长度是否受 INT16 限制并告警。
+
+    - 接口新增字段或错误码是否向前兼容。
+
+    - 协议变更前是否执行兼容性评审和老版本回归。
+
+    '

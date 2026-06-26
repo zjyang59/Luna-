@@ -1,0 +1,20 @@
+id: java.amount.bigdecimal_double
+language: Java
+rule:
+  any:
+  - pattern: new BigDecimal($ARG)
+  - pattern: BigDecimal.valueOf($ARG)
+message: BigDecimal constructed from numeric value requires precision review
+severity: warning
+metadata:
+  title: 金额 BigDecimal 精度
+  kind: pattern_context
+  category: base
+  domain: amount
+  subdomain: bigdecimal_precision
+  severity: high
+  source_spec: rules/java/amount-caliber.md
+  checks: |
+    - 金额、钻石、积分等精确计算是否避免 double/float 参与。
+    - new BigDecimal(...) 或 BigDecimal.valueOf(...) 的参数是否来自 double/float。
+    - 是否应改为整数口径或 new BigDecimal(String) 后统一 scale/rounding。

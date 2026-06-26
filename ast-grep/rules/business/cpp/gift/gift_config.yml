@@ -1,0 +1,28 @@
+id: cpp.gift.gift_config.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*((Gift|Config|Gray|Switch|Apollo|Namespace).*(Load|Parse|Reload|Refresh|Update|Notify|Version|Rollback|Check|Validate)|JsonStringToMessage|Parse.*Config|SetRefresh|SetInterval).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(config|gray|switch|version|namespace|refresh|rollback|default).*'
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*(config|gray|switch|gift).*'
+message: 礼物配置灰度、热加载、JSON 解析或默认值兼容性需要复核
+severity: warning
+metadata:
+  title: 礼物配置管理
+  kind: pattern_context
+  category: business
+  domain: gift
+  subdomain: gift_config
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-gift/gift_config.md
+  checks: |
+    - 灰度/放量开关关闭或配置缺失时，是否保持原有业务逻辑不变。
+    - 配置变更是否有版本、回滚、通知、缓存刷新和监控告警。
+    - JSON 配置解析失败或字段缺失时是否保留旧配置并使用合理默认值。
+    - 配置中心初始化、回调和刷新周期是否完整设置。

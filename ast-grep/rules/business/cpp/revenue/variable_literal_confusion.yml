@@ -1,0 +1,28 @@
+id: cpp.revenue.variable_literal_confusion.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: initializer_list
+    - regex: '\{\s*".*"\s*,\s*"[A-Za-z_][A-Za-z0-9_]*"\s*\}'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Translate|Template|Render|Json|Param|Field|Request|Set|Add).*\{\{.*"[A-Za-z_][A-Za-z0-9_]*".*'
+  - all:
+    - kind: subscript_expression
+    - regex: '.*=\s*"[A-Za-z_][A-Za-z0-9_]*".*'
+message: 弱类型容器或模板参数中的同名字符串 value 需要复核是否误写变量名
+severity: warning
+metadata:
+  title: 变量值与同名字面量混淆
+  kind: pattern_context
+  category: business
+  domain: revenue
+  subdomain: variable_literal_confusion
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-revenue/variable_literal_confusion.md
+  checks: |
+    - 当前作用域是否存在与字符串内容同名的变量。
+    - 参数位置语义上需要的是业务值、展示值或实际 ID/名称，而不是字段名。
+    - map<string,string>、JSON、protobuf string、翻译模板等弱类型 value 是否误写为变量名字面量。
+    - 若字符串是协议常量、枚举值、固定文案或固定 key，需要确认它确实是例外场景。

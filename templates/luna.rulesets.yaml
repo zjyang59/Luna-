@@ -1,0 +1,18 @@
+schema_version: 1
+
+rulesets:
+  # Local ruleset directory. If the path already points at a YAML rule directory,
+  # it is used directly; otherwise Luna will also try path/rules_path.
+  base:
+    source: local
+    path: ./rules/base
+    rules_path: yml
+
+  # Git rulesets are resolved from the local cache by `luna ruleset sync`.
+  # The first implementation stores the checkout under:
+  # ~/.cache/luna/rulesets/<ruleset-name>
+  example-service:
+    source: git
+    repo: https://github.com/example/luna-rules.git
+    ref: main
+    rules_path: yml

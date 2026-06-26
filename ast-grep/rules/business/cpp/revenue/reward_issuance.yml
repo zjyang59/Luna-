@@ -1,0 +1,29 @@
+id: cpp.revenue.reward_issuance.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(SendReward|reward_client.*Send|Grant|Issue|Add.*Reward|Currency|Coin|Diamond|Gold|MakeOrderId|Insert.*reward|Update.*reward|reward_orders|Stock).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(GetNow|NowMs|Timestamp|Time|Rand|Random|Uuid).*'
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*(reward|order_id|processing|done|fail).*'
+message: 营收发奖 orderId 幂等、本地流水顺序或货币口径需要复核
+severity: warning
+metadata:
+  title: 营收发奖与货币
+  kind: pattern_context
+  category: business
+  domain: revenue
+  subdomain: reward_issuance
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-revenue/reward_issuance.md
+  checks: |
+    - 发奖 orderId 是否由业务周期和 uid 等稳定字段确定性生成，避免时间戳或随机数导致重试重复发奖。
+    - 发奖前是否查询 orderId 或本地订单，重复请求是否安全返回。
+    - 调用外部发奖或货币接口前，是否先落本地流水或订单状态，便于失败重试和对账。
+    - 积分、金豆、钻石等货币口径是否与业务定义一致。
+    - 库存多点写场景是否有幂等、锁或原子保护。

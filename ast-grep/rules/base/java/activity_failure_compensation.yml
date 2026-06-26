@@ -1,0 +1,21 @@
+id: java.activity.failure_compensation
+language: Java
+rule:
+  any:
+  - pattern: $LOG.error($$$ARGS)
+  - pattern: $LOG.warn($$$ARGS)
+  - pattern: return
+message: Activity failure branch requires compensation, rollback, or alarm review
+severity: warning
+metadata:
+  title: 活动异常路径闭环
+  kind: pattern_context
+  category: base
+  domain: activity
+  subdomain: failure_compensation
+  severity: medium
+  source_spec: rules/java/activity-rules.md
+  checks: |
+    - 主流程每个失败分支是否都有补偿、回滚、告警或可重试状态。
+    - 已执行的扣减、发奖、写记录、推送等步骤是否会因后续失败形成部分成功。
+    - 失败分支是否避免静默 return 导致调用方误判成功。

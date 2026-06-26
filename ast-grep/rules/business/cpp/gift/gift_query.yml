@@ -1,0 +1,32 @@
+id: cpp.gift.gift_query.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(Query.*Gift|Get.*Gift|Batch.*Gift|Gift.*History|BatchQueryGiftInfo|GetGiftInfo|GetGiftConfig|DoQuery).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(MGet|MSet|SetEx|GetDefaultGiftConfig|MaskPhone|MaskEmail|IsAdmin|RateLimit|Limit|Cursor).*'
+  - all:
+    - kind: for_statement
+    - regex: '(?i).*(Query|Get|Select|Find).*'
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*(OFFSET|LIMIT|gift:info|gift:config|gift_history).*'
+message: 礼物查询参数校验、缓存优先、批量查询、脱敏或分页策略需要复核
+severity: warning
+metadata:
+  title: 礼物查询安全与性能
+  kind: pattern_context
+  category: business
+  domain: gift
+  subdomain: gift_query
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-gift/gift_query.md
+  checks: |
+    - 查询参数是否校验 uid、gift_id、批量数量、时间跨度和查询权限。
+    - 热点数据是否缓存优先，缓存失败是否有日志监控且不阻塞主流程。
+    - 批量查询是否使用 MGET/批量 DB 接口，避免循环内 N+1 查询。
+    - 返回数据是否按调用方权限过滤和脱敏，金额单位是否一致。
+    - 分页是否限制 page_size 和深分页，优先使用游标并返回 has_more/next_cursor。

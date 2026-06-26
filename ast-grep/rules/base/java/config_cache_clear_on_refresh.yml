@@ -1,0 +1,21 @@
+id: java.config.cache_clear_on_refresh
+language: Java
+rule:
+  any:
+  - pattern: $CACHE.clear()
+  - pattern: $CACHE.invalidateAll()
+  - pattern: $MAP.clear()
+message: Config/cache clear requires failure-safe atomic replacement review
+severity: warning
+metadata:
+  title: 配置刷新空保护
+  kind: pattern_context
+  category: base
+  domain: config
+  subdomain: cache_refresh
+  severity: high
+  source_spec: rules/java/config-protection.md
+  checks: |
+    - 配置获取失败、远端异常或返回空时是否会清空可用缓存。
+    - 是否区分“明确配置为空”和“获取失败”。
+    - 是否用新 Map/对象原子替换，而不是 clear 后再 putAll。

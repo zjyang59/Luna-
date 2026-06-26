@@ -1,0 +1,24 @@
+id: java.oversend.stock_incr_rollback
+language: Java
+rule:
+  any:
+  - pattern: $REDIS.decrement($$$ARGS)
+  - pattern: $REDIS.increment($$$ARGS)
+  - pattern: $REDIS.incr($$$ARGS)
+  - pattern: $REDIS.decr($$$ARGS)
+  - pattern: $REDIS.incrBy($$$ARGS)
+  - pattern: $REDIS.decrBy($$$ARGS)
+message: Redis stock incr/decr requires atomic Lua/CommonLuaService review
+severity: warning
+metadata:
+  title: 库存扣减原子性
+  kind: pattern_context
+  category: base
+  domain: oversend
+  subdomain: stock_atomicity
+  severity: high
+  source_spec: rules/java/oversend.md
+  checks: |
+    - 是否存在 incr 先减后加/先加后减的回滚模式。
+    - 奖池、库存、预算扣减是否使用原子 Lua/CommonLuaService 或 DB 乐观锁。
+    - 扣减失败、发奖失败和记录失败之间是否有补偿边界。

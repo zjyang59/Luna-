@@ -1,0 +1,34 @@
+id: cpp.gray_release.backward_compatibility
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: if_statement
+    - regex: (?i).*(gray|grey|huidu|switch|flag|feature|config|abtest|experiment|release|rollout).*
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(gray|grey|huidu|switch|flag|feature|config|abtest|experiment|release|rollout).*
+  - all:
+    - kind: declaration
+    - regex: (?i).*(gray|grey|huidu|switch|flag|feature|config|abtest|experiment|release|rollout).*
+  - all:
+    - kind: assignment_expression
+    - regex: (?i).*(gray|grey|huidu|switch|flag|feature|config|abtest|experiment|release|rollout).*
+message: gray/release switch change requires backward compatibility review
+severity: warning
+metadata:
+  title: 灰度/放量开关必须保证向后兼容
+  kind: pattern_context
+  category: business
+  domain: release_control
+  subdomain: gray_release
+  severity: high
+  checks: '- 添加灰度开关或放量配置时，必须确保开关未打开（默认状态）时的业务逻辑与修改前完全一致，不能影响现有用户。
+
+    - 开关关闭路径必须保持旧逻辑、旧数据格式、旧下游调用语义不变。
+
+    - 开关打开但新数据/新依赖不可用时，应检查是否需要 fallback 到旧路径。
+
+    - AI 审查时需要结合命中点附近的 if/else、默认值、配置读取、fallback 分支确认语义一致性。
+
+    '

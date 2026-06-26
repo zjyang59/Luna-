@@ -1,0 +1,29 @@
+id: cpp.concurrency.rate_limiter
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(tryGetToken|rate.?limit|freq.?limit|limiter|throttle|quota|allow).*
+  - all:
+    - kind: declaration
+    - regex: (?i).*(RateLimiter|FreqLimiter|limiter|throttle|quota).*
+message: Traffic limiting path requires fast-fail and threshold review
+severity: warning
+metadata:
+  title: 流量突增保护
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: rate_limiter
+  severity: high
+  source_spec: general-spec/concurrency.md
+  checks: '- 活动入口或高流量接口是否有限流与快速失败。
+
+    - 是否优先使用 common-cpp 中 freq_limiter/rate_limiter 公共库。
+
+    - 超限是否立即返回，避免业务线程和下游被打满。
+
+    - 阈值是否分级配置，并结合压测容量。
+
+    '

@@ -1,0 +1,29 @@
+id: cpp.db.raw_sql
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: string_literal
+    - regex: (?is).*\b(select|insert|update|delete|replace)\b.*\b(from|into|set|where|values)\b.*
+  - all:
+    - kind: raw_string_literal
+    - regex: (?is).*\b(select|insert|update|delete|replace)\b.*\b(from|into|set|where|values)\b.*
+message: Raw SQL requires sql_format/mysql common-library review
+severity: warning
+metadata:
+  title: 数据库公共库优先
+  kind: pattern_context
+  category: base
+  domain: db
+  subdomain: raw_sql
+  severity: medium
+  source_spec: general-spec/db-query.md
+  checks: '- SQL 构建是否优先使用 common-cpp 中 sql_format 公共库。
+
+    - SQL 执行是否优先使用 common-cpp 中 mysql 公共库。
+
+    - common-cpp 库未覆盖时，是否说明原因并评估沉淀。
+
+    - 手写 SQL 是否存在注入、转义或拼接错误风险。
+
+    '

@@ -1,0 +1,23 @@
+id: java.data.kafka_consumer_idempotency
+language: Java
+rule:
+  any:
+  - all:
+    - kind: annotation
+    - regex: '(?s).*(KafkaListener|EventListener).*'
+  - pattern: $KAFKA.send($$$ARGS)
+  - pattern: $TEMPLATE.send($$$ARGS)
+message: Kafka producer/consumer requires ordering, idempotency, and lag review
+severity: warning
+metadata:
+  title: Kafka 消费顺序与幂等
+  kind: pattern_context
+  category: base
+  domain: data
+  subdomain: kafka_consistency
+  severity: high
+  source_spec: rules/java/data.md
+  checks: |
+    - 消费是否依赖消息顺序或多个 Topic 的先后关系。
+    - 消费幂等 key 是否和业务成功边界一致，失败后是否允许重试。
+    - 消费线程池、积压、异常链路是否有监控告警。

@@ -1,0 +1,28 @@
+id: cpp.gift.function_param_semantic.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*((Gift|Coupon|User|Room|Uid|RoomId|GiftId|Batch).*(Get|Set|Use|Send|Query|Check|Update|Delete|Add)|.*(Get|Set|Use|Send|Query|Check|Update|Delete|Add).*(Gift|Coupon|User|Room|Uid|RoomId|GiftId|Batch)).*'
+  - all:
+    - kind: if_statement
+    - regex: '.*(&&|\|\|).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(LOG|ERROR|WARNING|msg|set_msg|set_ret).*'
+message: 函数调用参数业务语义、重构后的参数顺序或条件注释一致性需要复核
+severity: warning
+metadata:
+  title: 函数参数语义一致性
+  kind: pattern_context
+  category: business
+  domain: gift
+  subdomain: function_param_semantic
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-gift/function_param_semantic.md
+  checks: |
+    - 函数名包含 Gift/User/Room/Coupon 等实体时，实参是否来自对应业务实体。
+    - 单个操作改批量、函数签名变更或参数顺序调整后，所有调用点是否同步修正。
+    - 错误消息、日志字段与实际校验的参数是否一致。
+    - 条件分支前的注释语义是否与 &&、|| 等实际逻辑一致。

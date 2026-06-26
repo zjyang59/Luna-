@@ -1,0 +1,29 @@
+id: cpp.msg_queue.lag_monitoring
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(lag|backlog|delay|fail.?rate|alarm|metric|monitor|alert|degrade|scale).*
+  - all:
+    - kind: if_statement
+    - regex: (?i).*(lag|backlog|delay|fail.?rate|threshold|alarm|alert).*
+message: Consumer lag/failure path requires monitoring and fallback review
+severity: warning
+metadata:
+  title: 队列积压治理
+  kind: pattern_context
+  category: base
+  domain: msg_queue
+  subdomain: lag_monitoring
+  severity: medium
+  source_spec: general-spec/msg-queue.md
+  checks: '- 消费延迟、失败率、积压长度是否有监控。
+
+    - 是否有分流、扩容、降级预案。
+
+    - 监控到阈值是否自动告警。
+
+    - 是否按优先级拆分消费与限流。
+
+    '

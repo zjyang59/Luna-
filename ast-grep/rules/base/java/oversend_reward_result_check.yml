@@ -1,0 +1,23 @@
+id: java.oversend.reward_result_check
+language: Java
+rule:
+  any:
+  - pattern: $SERVICE.sendReward($$$ARGS)
+  - pattern: $SERVICE.dispatchReward($$$ARGS)
+  - pattern: $REMOTE.sendPackKafka($$$ARGS)
+  - pattern: $REMOTE.sendRewardSync($$$ARGS)
+  - pattern: $REMOTE.sendRankReward($$$ARGS)
+message: Reward call result requires success check, idempotency, and reconciliation review
+severity: warning
+metadata:
+  title: 发奖结果校验
+  kind: pattern_context
+  category: base
+  domain: oversend
+  subdomain: reward_result
+  severity: high
+  source_spec: rules/java/oversend.md
+  checks: |
+    - 发奖 orderId 是否全局唯一且重试复用同一业务单号。
+    - 发奖接口返回失败/null/异常时是否中断成功流程并记录可补偿状态。
+    - 是否接入对账，边界情况遵循宁可少发、禁止多发。

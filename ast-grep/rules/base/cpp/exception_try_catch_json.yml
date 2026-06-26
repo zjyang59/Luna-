@@ -1,0 +1,29 @@
+id: cpp.exception.try_catch_json
+language: Cpp
+rule:
+  any:
+  - pattern: try { $$$BODY } catch($$$CATCH) { $$$HANDLER }
+  - matches: json-value-accessor
+constraints:
+  FUNC:
+    regex: (?i).*(\.|->)(asInt|asInt64|asUInt|asUInt64|asString|asBool|asDouble|asFloat)$
+utils:
+  json-value-accessor:
+    pattern: $FUNC($$$ARGS)
+message: JSON parsing/try-catch requires field existence and type checks
+severity: warning
+metadata:
+  title: JSON 解析与异常兜底
+  kind: pattern_context
+  category: base
+  domain: exception
+  subdomain: json_no_try_catch
+  severity: high
+  source_spec: general-spec/exception-const.md
+  checks: '- JSON 解析是否先判断字段存在性，再检查字段类型，最后获取值。
+
+    - 是否过度依赖 try/catch 处理字段缺失或类型错误。
+
+    - catch 分支是否吞异常，是否有必要日志或错误返回。
+
+    '

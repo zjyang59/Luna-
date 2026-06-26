@@ -1,0 +1,29 @@
+id: cpp.security.degradation
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(fallback|degrade|downgrade|timeout|downstream|circuit|breaker|tryGetToken|rate.?limit|freq.?limit).*
+  - all:
+    - kind: if_statement
+    - regex: (?i).*(downstream|timeout|fallback|degrade|tryGetToken|rate.?limit|freq.?limit|available).*
+message: Availability path requires degradation, timeout and rate-limit review
+severity: warning
+metadata:
+  title: 可用性与降级
+  kind: pattern_context
+  category: base
+  domain: security
+  subdomain: degradation
+  severity: high
+  source_spec: general-spec/security.md
+  checks: '- 关键路径是否有降级策略和兜底返回。
+
+    - 非核心调用是否缩短超时。
+
+    - 瓶颈接口是否有限频。
+
+    - 超时、限频参数是否按压测数据配置。
+
+    '

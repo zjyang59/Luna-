@@ -1,0 +1,24 @@
+id: java.capacity.timeout_config
+language: Java
+rule:
+  any:
+  - all:
+    - kind: string_literal
+    - regex: '(?i).*(connectTimeout|readTimeout|timeout|hystrix|ribbon|feign).*'
+  - pattern: $REQ.setConnectTimeout($$$ARGS)
+  - pattern: $REQ.setReadTimeout($$$ARGS)
+  - pattern: $CLIENT.timeout($$$ARGS)
+message: Downstream timeout and capacity require review
+severity: warning
+metadata:
+  title: 下游容量与超时
+  kind: pattern_context
+  category: base
+  domain: capacity
+  subdomain: timeout
+  severity: medium
+  source_spec: rules/java/capacity.md
+  checks: |
+    - 下游容量、超时、降级方案是否明确。
+    - 跨洲调用是否放大 connect/read timeout 并验证欧洲/美洲路径。
+    - 高 QPS 接口是否有 Sentinel/HPA/缓存容量评估。

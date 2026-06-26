@@ -1,0 +1,27 @@
+id: java.db.mybatis_raw_sql
+language: Java
+rule:
+  any:
+  - all:
+    - kind: string_literal
+    - regex: '(?is).*\$\{[^}]+}.*'
+  - all:
+    - kind: string_literal
+    - regex: '(?is).*\bon\s+duplicate\s+key\b.*'
+  - all:
+    - kind: string_literal
+    - regex: '(?is).*\b(update|delete)\b.*\blimit\b.*'
+message: MyBatis raw SQL requires MyShard compatibility and injection review
+severity: warning
+metadata:
+  title: MyBatis SQL 高危写法
+  kind: pattern_context
+  category: base
+  domain: db
+  subdomain: raw_sql
+  severity: high
+  source_spec: rules/java/db.md
+  checks: |
+    - MyBatis 是否使用 #{} 参数绑定，禁止 ${} 和 SQL 拼接。
+    - MyShard 场景是否避免 on duplicate key，改为 HASET。
+    - 是否避免 update/delete limit、范围删改和不带 partition key 的 DML。

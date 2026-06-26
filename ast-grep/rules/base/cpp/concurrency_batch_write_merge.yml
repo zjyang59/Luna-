@@ -1,0 +1,29 @@
+id: cpp.concurrency.batch_write_merge
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: (?i).*(batch|bulk|multi|parallel|async|start_background|bthread_start|merge|flush).*
+  - all:
+    - kind: for_statement
+    - regex: (?i).*(uid|user|ids|list|batch|items).*
+message: Batch path requires concurrency, bounds and write-merge review
+severity: warning
+metadata:
+  title: 批量并发与写合并
+  kind: pattern_context
+  category: base
+  domain: concurrency
+  subdomain: batch_write_merge
+  severity: medium
+  source_spec: general-spec/concurrency.md
+  checks: '- 大批量处理是否仍串行执行，实时返回路径是否可并发执行。
+
+    - 单批是否设置上限并支持分批。
+
+    - 同一用户多次写入是否可先本地聚合后一次性下发。
+
+    - 是否存在批量放大下游压力，非核心写入是否可异步化。
+
+    '

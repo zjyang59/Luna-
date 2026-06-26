@@ -1,0 +1,24 @@
+id: java.security.controller_critical_operation
+language: Java
+rule:
+  any:
+  - all:
+    - kind: method_declaration
+    - regex: '(?is).*(PostMapping|GetMapping|RequestMapping).*\b(draw|lottery|reward|send|push|broadcast|task|complete|dispatch)\b.*'
+  - all:
+    - kind: method_declaration
+    - regex: '(?is).*(PostMapping|GetMapping|RequestMapping).*\b(Reward|Draw|Lottery|Push|Broadcast|Dispatch)\b.*'
+message: Controller critical operation requires auth, whitelist, and parameter validation review
+severity: warning
+metadata:
+  title: 前端触发关键操作
+  kind: pattern_context
+  category: base
+  domain: security
+  subdomain: controller_guard
+  severity: high
+  source_spec: rules/java/security.md
+  checks: |
+    - API 是否直接或间接触发开奖、发奖、推送、任务完成等关键操作。
+    - 是否有用户身份、游客、白名单、活动状态和参数边界校验。
+    - 是否应改为 Kafka/后台任务隔离关键脚本。

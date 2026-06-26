@@ -1,0 +1,33 @@
+id: cpp.memory.container_growth_in_loop
+language: Cpp
+rule:
+  all:
+  - kind: call_expression
+  - has:
+      field: function
+      regex: (?i).*(\.|->)(push_back|emplace_back|insert|emplace|resize|append)$
+      stopBy: neighbor
+  - inside:
+      any:
+      - kind: for_statement
+      - kind: for_range_loop
+      - kind: while_statement
+      - kind: do_statement
+      stopBy: end
+message: Container growth in loop requires bound and OOM review
+severity: warning
+metadata:
+  title: 循环与容器上限
+  kind: pattern_context
+  category: base
+  domain: memory
+  subdomain: container_growth_loop
+  severity: high
+  source_spec: general-spec/memory-oom.md
+  checks: '- 循环是否有明确退出条件与最大迭代次数。
+
+    - 容器是否可能无界增长，是否设置硬限制。
+
+    - 是否可预估容量并 reserve，避免频繁扩容或 OOM。
+
+    '

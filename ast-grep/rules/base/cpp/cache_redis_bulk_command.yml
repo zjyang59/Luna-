@@ -1,0 +1,26 @@
+id: cpp.cache.redis_bulk_command
+language: Cpp
+rule:
+  pattern: $FUNC($$$ARGS)
+constraints:
+  FUNC:
+    regex: (?i).*(redis|cache|kv).*(keys|getall|hgetall|smembers|zrange|lrange|scan|hscan|sscan|zscan).*
+message: Redis bulk command requires big-key and command constraint review
+severity: warning
+metadata:
+  title: 热 key / 大 key 与 Redis 命令约束
+  kind: pattern_context
+  category: base
+  domain: cache
+  subdomain: redis_big_key_command
+  severity: high
+  source_spec: general-spec/cache.md
+  checks: '- 是否避免生产禁用命令，例如 keys 或无界全量读取。
+
+    - 大 N 场景是否使用 scan/hscan/sscan/zscan 分段处理并加限流。
+
+    - value 或集合是否可能无界增长，是否需要按 uid/区域拆 key 或分片。
+
+    - 热 key 是否需要拆分、本地缓存或降级兜底。
+
+    '

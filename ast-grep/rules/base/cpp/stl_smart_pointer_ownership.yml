@@ -1,0 +1,27 @@
+id: cpp.stl.smart_pointer_ownership
+language: Cpp
+rule:
+  any:
+  - pattern: std::make_shared<$TYPE>($$$ARGS)
+  - pattern: std::shared_ptr<$TYPE> $NAME
+  - pattern: std::shared_ptr<$TYPE> $NAME($$$ARGS)
+  - pattern: 'NULL'
+  - pattern: $PTR == NULL
+  - pattern: $PTR != NULL
+message: Pointer ownership requires unique_ptr/shared_ptr/nullptr review
+severity: warning
+metadata:
+  title: 智能指针与空指针
+  kind: pattern_context
+  category: base
+  domain: stl_memory
+  subdomain: smart_pointer_ownership
+  severity: high
+  source_spec: general-spec/stl-memory.md
+  checks: '- 动态内存管理是否优先使用 std::unique_ptr 表达所有权。
+
+    - 是否滥用 std::shared_ptr；对象不明确共享时是否可传 const 引用、原始指针或拷贝值。
+
+    - 是否使用 nullptr 而不是 NULL 或 0 表示空指针。
+
+    '

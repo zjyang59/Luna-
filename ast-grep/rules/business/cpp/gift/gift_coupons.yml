@@ -1,0 +1,29 @@
+id: cpp.gift.gift_coupons.review
+language: Cpp
+rule:
+  any:
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(GiftCoupons|Coupon|GetOffNum|discount|stock|DecrCouponStock|UseGiftCoupon|InsertCouponUseLog|LoadAllCoupons|GetInfoByCouponIdCache).*'
+  - all:
+    - kind: field_expression
+    - regex: '(?i).*(coupon|discount|stock|threshold|cap|rate|begin_time|end_time|max_use_count|giftid).*'
+  - all:
+    - kind: call_expression
+    - regex: '(?i).*(BeginTransaction|Commit|Rollback|ForUpdate|Decr|Lua|MGet|MSet|sort|reserve).*'
+message: 礼物优惠券折扣、有效期库存、原子扣减或内存索引加载需要复核
+severity: warning
+metadata:
+  title: 礼物优惠券安全
+  kind: pattern_context
+  category: business
+  domain: gift
+  subdomain: gift_coupons
+  severity: high
+  source_spec: /data/yangziji/bigo/live_imserver/business-spec/business-domain-gift/gift_coupons.md
+  checks: |
+    - 折扣金额是否不超过礼物原价和封顶金额，折扣率是否在 0-100 范围内。
+    - 新增或编辑优惠券时，名称、状态、类型、折扣、有效期等参数是否完整校验。
+    - 使用优惠券前是否校验状态、有效期、库存、用户使用次数和绑定礼物。
+    - 库存扣减和使用记录是否通过事务、FOR UPDATE、Redis 原子命令或 Lua 保证原子性。
+    - 定期加载到内存时是否构建多维索引，加载失败是否保留旧数据并加锁替换。
